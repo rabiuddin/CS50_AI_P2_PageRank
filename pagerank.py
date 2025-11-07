@@ -11,14 +11,14 @@ def main():
     if len(sys.argv) != 2:
         sys.exit("Usage: python pagerank.py corpus")
     corpus = crawl(sys.argv[1])
-    ranks = sample_pagerank(corpus, DAMPING, SAMPLES)
-    print(f"PageRank Results from Sampling (n = {SAMPLES})")
-    for page in sorted(ranks):
-        print(f"  {page}: {ranks[page]:.4f}")
-    ranks = iterate_pagerank(corpus, DAMPING)
-    print(f"PageRank Results from Iteration")
-    for page in sorted(ranks):
-        print(f"  {page}: {ranks[page]:.4f}")
+    # ranks = sample_pagerank(corpus, DAMPING, SAMPLES)
+    # print(f"PageRank Results from Sampling (n = {SAMPLES})")
+    # for page in sorted(ranks):
+    #     print(f"  {page}: {ranks[page]:.4f}")
+    # ranks = iterate_pagerank(corpus, DAMPING)
+    # print(f"PageRank Results from Iteration")
+    # for page in sorted(ranks):
+    #     print(f"  {page}: {ranks[page]:.4f}")
 
 
 def crawl(directory):
@@ -57,7 +57,28 @@ def transition_model(corpus, page, damping_factor):
     linked to by `page`. With probability `1 - damping_factor`, choose
     a link at random chosen from all pages in the corpus.
     """
-    raise NotImplementedError
+    page_rank = {}
+    size_of_corpus = len(corpus)
+    # Initializing the default page rank to 1/N probability
+    for key in corpus:
+        page_rank[key] = 1/size_of_corpus
+
+    if len(corpus[page]) == 0:
+        return page_rank
+    
+    # This gives us the set of pages which are linked to the current page.
+    links_to_page = corpus[page]
+
+    no_of_links = len(links_to_page)
+
+    for key in page_rank:
+        if key in corpus[page]:
+            page_rank[key] = ((1 - damping_factor) / size_of_corpus) + (damping_factor/no_of_links)
+        else:
+            page_rank[key] = (1 - damping_factor) / size_of_corpus
+    
+    return page_rank
+
 
 
 def sample_pagerank(corpus, damping_factor, n):
